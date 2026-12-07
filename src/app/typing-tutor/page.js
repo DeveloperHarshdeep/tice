@@ -1,4 +1,4 @@
-import { TypingTutorDashboard } from "@/components/typing/TypingTutorDashboard";
+import { TypingLanguageSelection } from "@/components/typing/TypingLanguageSelection";
 
 export const metadata = {
   title: "Typing Tutor",
@@ -9,7 +9,7 @@ export const metadata = {
 export default function TypingTutorPage() {
   return (
     <main className="h-dvh overflow-hidden bg-slate-50 p-2 sm:p-3 lg:p-4">
-      <TypingTutorDashboard />
+      <TypingLanguageSelection />
     </main>
   );
 }

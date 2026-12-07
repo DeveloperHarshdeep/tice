@@ -363,7 +363,7 @@ export function HeroSection() {
               {!photoUnavailable ? (
 
                 <Image
-                  src="/images/teacher.webp"
+                  src="/images/teacher.png"
                   alt={`${teacher.name}, ${teacher.role} at ${siteConfig.name}`}
                   fill
                   priority
