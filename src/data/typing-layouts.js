@@ -23,10 +23,9 @@ export const typingSystems = {
     font: { id: "mangal", name: "Mangal", family: "Mangal, Nirmala UI, sans-serif" },
     keyboardLayoutId: "hindi-mangal-inscript",
     keyboardLayout: keyboardLayouts["hindi-mangal-inscript"],
-    paragraphs: typingParagraphs["hindi-mangal-inscript"],
     inputMode: "unicode",
     outputEncoding: "unicode",
-    paragraphSource: "system-chapter",
+    paragraphSource: "chapter",
     normalization: "NFC",
     status: "ready",
   },
@@ -52,10 +51,9 @@ export const typingSystems = {
     font: { id: "raavi", name: "Raavi", family: "Raavi, Gurmukhi MT, sans-serif" },
     keyboardLayoutId: "punjabi-raavi-inscript",
     keyboardLayout: keyboardLayouts["punjabi-raavi-inscript"],
-    paragraphs: typingParagraphs["punjabi-raavi"],
     inputMode: "unicode",
     outputEncoding: "unicode",
-    paragraphSource: "system-chapter",
+    paragraphSource: "chapter",
     normalization: "NFC",
     status: "ready",
   },
@@ -106,9 +104,21 @@ export function normalizeTypingSystemId(typingSystemId) {
 }
 
 export const typingLanguages = [
-  { id: "english", label: "English" },
-  { id: "hindi", label: "Hindi" },
-  { id: "punjabi", label: "Punjabi" },
+  {
+    id: "english",
+    label: "English",
+    description: "Practice touch typing with guided English lessons.",
+  },
+  {
+    id: "hindi",
+    label: "Hindi",
+    description: "Practice Hindi typing with Devanagari lessons and layouts.",
+  },
+  {
+    id: "punjabi",
+    label: "Punjabi",
+    description: "Practice Punjabi typing with Gurmukhi lessons and layouts.",
+  },
 ];
 
 export function getTypingSystemsForLanguage(languageId) {

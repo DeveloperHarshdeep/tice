@@ -22,7 +22,6 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { calculateTypingPerformance } from "@/lib/typing-metrics";
-import { typingChapters } from "@/data/typing-chapters";
 import {
   getTypingSystemsForLanguage,
   normalizeTypingSystemId,
@@ -113,12 +112,33 @@ function getCompletedGraphemes(units, codePointCount) {
   return completed;
 }
 
+const punctuationKeyLabels = {
+  Backquote: "`",
+  Minus: "-",
+  Equal: "=",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Backslash: "\\",
+  Semicolon: ";",
+  Quote: "'",
+  Comma: ",",
+  Period: ".",
+  Slash: "/",
+};
+
+function getPhysicalKeyLabel(code) {
+  if (code.startsWith("Key")) return code.slice(3);
+  if (code.startsWith("Digit")) return code.slice(5);
+  return punctuationKeyLabels[code] || "";
+}
+
 function KeyboardKey({
   keyInfo,
   expected,
   pressed,
   feedback,
   branded,
+  regionalKeyboard,
 }) {
   const brandLabels = {
     KeyH: "HD",
@@ -137,24 +157,34 @@ function KeyboardKey({
     keyInfo.shiftAltGr !== undefined;
   const hasAltGrLayer =
     keyInfo.altGr !== undefined || keyInfo.shiftAltGr !== undefined;
+  const physicalKeyLabel = regionalKeyboard
+    ? getPhysicalKeyLabel(keyInfo.code)
+    : "";
   const label =
     hasOutputLayers
       ? (
-          <span className="grid h-full w-full grid-cols-2 grid-rows-2 items-center justify-items-center leading-none">
-            <span className={`text-[8px] text-slate-500 ${hasAltGrLayer ? "" : "col-span-2"}`}>
-              {keyInfo.shift || keyInfo.shifted || ""}
-            </span>
-            {hasAltGrLayer && (
-              <span className="text-[7px] text-slate-400">
-                {keyInfo.shiftAltGr || ""}
+          <span className="flex h-full w-full flex-col items-center justify-center leading-none">
+            <span className="grid min-h-0 w-full flex-1 grid-cols-2 grid-rows-2 items-center justify-items-center">
+              <span className={`text-[8px] text-slate-500 sm:text-[9px] ${hasAltGrLayer ? "" : "col-span-2"}`}>
+                {keyInfo.shift || keyInfo.shifted || ""}
               </span>
-            )}
-            <span className={hasAltGrLayer ? "" : "col-span-2"}>
-              {keyInfo.normal || keyInfo.unshifted || ""}
+              {hasAltGrLayer && (
+                <span className="text-[7px] text-slate-400 sm:text-[8px]">
+                  {keyInfo.shiftAltGr || ""}
+                </span>
+              )}
+              <span className={`text-[10px] sm:text-[11px] ${hasAltGrLayer ? "" : "col-span-2"}`}>
+                {keyInfo.normal || keyInfo.unshifted || ""}
+              </span>
+              {hasAltGrLayer && (
+                <span className="text-[7px] text-slate-400 sm:text-[8px]">
+                  {keyInfo.altGr || ""}
+                </span>
+              )}
             </span>
-            {hasAltGrLayer && (
-              <span className="text-[7px] text-slate-400">
-                {keyInfo.altGr || ""}
+            {physicalKeyLabel && (
+              <span className="shrink-0 pt-0.5 text-[7px] font-medium text-slate-500 sm:text-[8px]">
+                {physicalKeyLabel}
               </span>
             )}
           </span>
@@ -186,7 +216,14 @@ function KeyboardKey({
   );
 }
 
-function VirtualKeyboard({ expected, pressedCodes, feedback, branded, rows }) {
+function VirtualKeyboard({
+  expected,
+  pressedCodes,
+  feedback,
+  branded,
+  regionalKeyboard,
+  rows,
+}) {
   const expectedSet = useMemo(() => new Set(expected), [expected]);
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-100/70 p-1.5 sm:p-2">
@@ -207,6 +244,7 @@ function VirtualKeyboard({ expected, pressedCodes, feedback, branded, rows }) {
                   feedback?.code === keyInfo.code ? feedback.type : undefined
                 }
                 branded={branded}
+                regionalKeyboard={regionalKeyboard}
               />
             ))}
           </div>
@@ -233,8 +271,7 @@ function MetricCard({ label, value, helper, icon: Icon }) {
   );
 }
 
-export function TypingPractice({ chapterId }) {
-  const chapter = typingChapters.find((item) => item.id === chapterId) || null;
+export function TypingPractice({ language, chapter }) {
   const savedSystemSnapshot = useSyncExternalStore(
     subscribeToTypingSystem,
     getTypingSystemSnapshot,
@@ -246,11 +283,11 @@ export function TypingPractice({ chapterId }) {
   const savedSystemId = storedSystemId
     ? normalizeTypingSystemId(storedSystemId)
     : null;
+  const savedSystem = savedSystemId ? typingSystems[savedSystemId] : null;
   const savedSystemUnknown =
-    Boolean(savedSystemId) && !typingSystems[savedSystemId];
+    Boolean(savedSystemId) && !savedSystem;
   const [localSelection, setLocalSelection] = useState(null);
   const [testStarted, setTestStarted] = useState(false);
-  const [pendingLanguageId, setPendingLanguageId] = useState("");
   const [durationMinutes, setDurationMinutes] = useState(chapter?.durationMinutes || 10);
   const [typed, setTyped] = useState("");
   const [inputSequence, setInputSequence] = useState("");
@@ -288,13 +325,15 @@ export function TypingPractice({ chapterId }) {
   const viewportRef = useRef(null);
   const typingSystemId =
     localSelection === null
-      ? savedSystemUnknown
-        ? null
-        : savedSystemId
+      ? savedSystem?.language === language
+        ? savedSystemId
+        : null
       : localSelection.id;
   const activeTypingSystem = typingSystemId ? typingSystems[typingSystemId] : null;
-  const setupLanguageId =
-    activeTypingSystem?.language || pendingLanguageId || "";
+  const setupLanguageId = language;
+  const selectedLanguage = typingLanguages.find(
+    (item) => item.id === language,
+  );
   const selectedFont = activeTypingSystem?.font || null;
   const storageWarning =
     savedSystemSnapshot.startsWith("unavailable:") || storageWriteFailed;
@@ -613,13 +652,17 @@ export function TypingPractice({ chapterId }) {
         setCursorIndex(nextCursor);
 
         if (nextInput.length === activeInputText.length) {
-          const nextIndex = (paragraphIndex + 1) % practiceParagraphs.length;
-          inputSequenceRef.current = "";
-          typedRef.current = "";
-          setInputSequence("");
-          setTyped("");
-          setCursorIndex(0);
-          setParagraphIndex(nextIndex);
+          const nextIndex = paragraphIndex + 1;
+          if (nextIndex < practiceParagraphs.length) {
+            inputSequenceRef.current = "";
+            typedRef.current = "";
+            setInputSequence("");
+            setTyped("");
+            setCursorIndex(0);
+            setParagraphIndex(nextIndex);
+          } else {
+            finishTest("chapter");
+          }
         }
         return;
       }
@@ -669,11 +712,15 @@ export function TypingPractice({ chapterId }) {
       setTyped(nextValue);
       setCursorIndex(nextCursor);
       if (nextCursor === activeParagraphCodePoints.length) {
-        const nextIndex = (paragraphIndex + 1) % practiceParagraphs.length;
-        typedRef.current = "";
-        setTyped("");
-        setCursorIndex(0);
-        setParagraphIndex(nextIndex);
+        const nextIndex = paragraphIndex + 1;
+        if (nextIndex < practiceParagraphs.length) {
+          typedRef.current = "";
+          setTyped("");
+          setCursorIndex(0);
+          setParagraphIndex(nextIndex);
+        } else {
+          finishTest("chapter");
+        }
       }
     }
 
@@ -688,6 +735,7 @@ export function TypingPractice({ chapterId }) {
     activeTypingSystem,
     chapter,
     finished,
+    finishTest,
     paragraphIndex,
     practiceParagraphs,
     testStarted,
@@ -726,15 +774,14 @@ export function TypingPractice({ chapterId }) {
   }
 
   function selectTypingSystem(nextSystemId) {
-    if (nextSystemId && !typingSystems[nextSystemId]) {
+    const nextSystem = nextSystemId ? typingSystems[nextSystemId] : null;
+    if (nextSystemId && (!nextSystem || nextSystem.language !== language)) {
       setSelectionError("The selected typing system is not available.");
       return;
     }
 
     resetAttemptState();
     setLocalSelection({ id: nextSystemId || null });
-    const nextSystem = nextSystemId ? typingSystems[nextSystemId] : null;
-    setPendingLanguageId(nextSystem?.language || "");
     setSelectionError("");
     setStorageWriteFailed(!persistTypingSystem(nextSystemId));
   }
@@ -766,7 +813,7 @@ export function TypingPractice({ chapterId }) {
       <div className="mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-6 text-amber-950">
         <p>This chapter is not available.</p>
         <Link
-          href="/typing-tutor"
+          href={`/typing-tutor/${language}`}
           className="mt-3 inline-flex items-center gap-2 font-semibold text-sky-800 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -785,10 +832,12 @@ export function TypingPractice({ chapterId }) {
             <Trophy className="h-7 w-7" aria-hidden />
           </span>
           <Badge tone="success" className="mt-2">
-            {durationMinutes}-minute practice complete
+            {result.reason === "chapter"
+              ? "All paragraphs completed"
+              : `${durationMinutes}-minute practice complete`}
           </Badge>
           <h1 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">
-            Time is up
+            {result.reason === "chapter" ? "Chapter complete" : "Time is up"}
           </h1>
           <p className="mt-1 text-xs text-slate-600 sm:text-sm">
             Chapter {chapter.chapterNumber}: {chapter.title} · {dateTime}
@@ -833,7 +882,7 @@ export function TypingPractice({ chapterId }) {
         </div>
 
         <div className="flex shrink-0 flex-wrap justify-center gap-2">
-          <Button href="/typing-tutor" variant="secondary">
+          <Button href={`/typing-tutor/${language}`} variant="secondary">
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back to chapters
           </Button>
@@ -882,38 +931,12 @@ export function TypingPractice({ chapterId }) {
           </p>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <label className="text-xs font-bold text-slate-700">
+            <div className="text-xs font-bold text-slate-700">
               Language
-              <select
-                value={setupLanguageId}
-                onChange={(event) => {
-                  const nextLanguage = event.target.value;
-                  if (!nextLanguage) {
-                    selectTypingSystem(null);
-                    return;
-                  }
-                  setPendingLanguageId(nextLanguage);
-                  const availableSystem = getTypingSystemsForLanguage(
-                    nextLanguage,
-                  ).find((system) => system.status === "ready");
-                  if (availableSystem) {
-                    selectTypingSystem(availableSystem.id);
-                  } else {
-                    selectTypingSystem(null);
-                    setPendingLanguageId(nextLanguage);
-                    setSelectionError(
-                      "No verified typing system is available for this language.",
-                    );
-                  }
-                }}
-                className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-sky-500"
-              >
-                <option value="">Choose a language</option>
-                {typingLanguages.map((item) => (
-                  <option key={item.id} value={item.id}>{item.label}</option>
-                ))}
-              </select>
-            </label>
+              <p className="mt-1.5 flex h-11 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700">
+                {selectedLanguage?.label || "Unavailable"}
+              </p>
+            </div>
 
             <label className="text-xs font-bold text-slate-700">
               Typing system and font
@@ -946,8 +969,12 @@ export function TypingPractice({ chapterId }) {
                 onChange={(event) => setDurationMinutes(Number(event.target.value))}
                 className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-sky-500"
               >
-                {[1, 2, 5, 10, 15, 30].map((minutes) => (
-                  <option key={minutes} value={minutes}>{minutes} minute{minutes === 1 ? "" : "s"}</option>
+                {[1, 2, 5, 10, 15, 30, 60].map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes === 60
+                      ? "1 Hour (60 Minutes)"
+                      : `${minutes} minute${minutes === 1 ? "" : "s"}`}
+                  </option>
                 ))}
               </select>
             </label>
@@ -957,7 +984,7 @@ export function TypingPractice({ chapterId }) {
             <span className="font-bold">Selection:</span>{" "}
             {activeTypingSystem
               ? `${activeTypingSystem.label} · ${selectedFont.name} · ${activeTypingSystem.keyboardLayout?.label || "Unverified keyboard"} · ${durationMinutes} minute${durationMinutes === 1 ? "" : "s"}`
-              : `Choose a language and verified typing system · ${durationMinutes} minute${durationMinutes === 1 ? "" : "s"}`}
+              : `Choose a verified typing system · ${durationMinutes} minute${durationMinutes === 1 ? "" : "s"}`}
           </div>
 
           {(selectionError ||
@@ -998,7 +1025,7 @@ export function TypingPractice({ chapterId }) {
           )}
 
           <div className="mt-5 flex justify-end gap-2">
-            <Button href="/typing-tutor" variant="secondary">
+            <Button href={`/typing-tutor/${language}`} variant="secondary">
               <ArrowLeft className="h-4 w-4" aria-hidden />
               Back
             </Button>
@@ -1044,11 +1071,12 @@ export function TypingPractice({ chapterId }) {
             Change system
           </button>
           <Link
-            href="/typing-tutor"
+            href={`/typing-tutor/${language}`}
+            aria-label="Back to chapter selection"
             className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-sky-700 sm:gap-2"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">All chapters</span>
+            <span className="hidden sm:inline">Back to chapters</span>
           </Link>
           <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:gap-2 sm:px-3">
             <Clock3
@@ -1229,6 +1257,10 @@ export function TypingPractice({ chapterId }) {
           pressedCodes={pressedCodes}
           feedback={feedback}
           branded={branded}
+          regionalKeyboard={
+            activeTypingSystem.language === "hindi" ||
+            activeTypingSystem.language === "punjabi"
+          }
           rows={activeTypingSystem.keyboardLayout.rows}
         />
       </section>

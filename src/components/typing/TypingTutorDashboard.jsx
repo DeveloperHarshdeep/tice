@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeft,
   ArrowRight,
   Clock3,
   Keyboard,
@@ -8,9 +9,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { typingChapters } from "@/data/typing-chapters";
-
-const publishedChapters = typingChapters.filter((chapter) => chapter.isPublished);
+import { typingLanguages } from "@/data/typing-layouts";
 
 function difficultyTone(difficulty) {
   if (difficulty === "Advanced") return "warning";
@@ -18,7 +17,19 @@ function difficultyTone(difficulty) {
   return "success";
 }
 
-export function TypingTutorDashboard() {
+export function TypingTutorDashboard({ language, chapters }) {
+  const selectedLanguage = typingLanguages.find(
+    (item) => item.id === language,
+  );
+  const publishedChapters = Array.isArray(chapters)
+    ? chapters.filter(
+        (chapter) =>
+          chapter.isPublished &&
+          Array.isArray(chapter.paragraphs) &&
+          chapter.paragraphs.length > 0,
+      )
+    : [];
+
   return (
     <div className="mx-auto flex h-full w-full max-w-[1500px] min-h-0 flex-col gap-3">
       <section className="flex shrink-0 flex-col gap-3 rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-cyan-50 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
@@ -34,8 +45,8 @@ export function TypingTutorDashboard() {
             Typing Tutor
           </h1>
           <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">
-            Build accuracy and speed with guided lessons in English, Hindi, or Punjabi.
-            Choose a chapter, verified typing system, and practice duration before starting.
+          Build accuracy and speed with guided {selectedLanguage?.label} lessons.
+          Choose a chapter, verified typing system, and practice duration before starting.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-sky-100 bg-white px-4 py-3 sm:self-center">
@@ -45,7 +56,7 @@ export function TypingTutorDashboard() {
               {publishedChapters.length}
             </p>
             <p className="mt-1 text-[10px] font-semibold text-slate-500">
-              chapters
+              {selectedLanguage?.label} chapters
             </p>
           </div>
         </div>
@@ -58,18 +69,24 @@ export function TypingTutorDashboard() {
               Practice library
             </p>
             <h2 className="mt-0.5 text-lg font-bold text-slate-900">
-              Choose a chapter
+              {selectedLanguage?.label} chapters
             </h2>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <Clock3 className="h-3.5 w-3.5" aria-hidden />
-            Custom practice duration
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+              <Clock3 className="h-3.5 w-3.5" aria-hidden />
+              Custom practice duration
+            </span>
+            <Button href="/typing-tutor" variant="secondary" size="sm">
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              Back to languages
+            </Button>
+          </div>
         </div>
 
         {publishedChapters.length === 0 ? (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-6 text-amber-950">
-            Typing chapters are not available yet. Please check back soon.
+            No {selectedLanguage?.label} chapters are available yet. Please check back soon.
           </div>
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
@@ -98,7 +115,9 @@ export function TypingTutorDashboard() {
                   </Badge>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-[10px] text-slate-500">
-                  <span>{chapter.paragraphs.length} passages</span>
+                  <span>
+                    {chapter.paragraphCount ?? chapter.paragraphs.length} passages
+                  </span>
                   {chapter.targetWPM > 0 && (
                     <span>Target {chapter.targetWPM} WPM</span>
                   )}
@@ -108,7 +127,7 @@ export function TypingTutorDashboard() {
                 </div>
                 <div className="mt-2">
                   <Button
-                    href={`/typing-tutor/${chapter.id}`}
+                    href={`/typing-tutor/${language}/${chapter.id}`}
                     size="sm"
                     className="w-full justify-between !min-h-8 !py-1 !text-xs"
                   >
