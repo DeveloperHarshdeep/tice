@@ -21,23 +21,39 @@ export const viewport = {
 export const metadata = {
   metadataBase: getMetadataBase(),
   title: {
-    default: `${siteConfig.name} | Computer Institute in Ludhiana`,
+    default: "TICE | Talent Institute of Computer & Education, Ludhiana",
     template: `%s | ${siteConfig.shortName}`,
   },
-  description: `${siteConfig.name} (TICE) is a computer institute in Ludhiana, Punjab, with ${siteConfig.experienceYears} years of institutional experience.`,
+  description:
+    "Explore TICE, Talent Institute of Computer & Education in Ludhiana. Discover computer courses, web designing, Tally with GST, data analytics, video editing and typing practice.",
   keywords: [
+    "TICE",
+    "TICE Ludhiana",
+    "Talent Institute of Computer and Education",
+    "Best computer institute in Ludhiana",
     "computer institute in Ludhiana",
     "computer education in Ludhiana",
     "computer courses in Ludhiana",
+    "computer training institute in Ludhiana",
+    "typing classes in Ludhiana",
     "Tally with GST",
-    "Python programming",
     "web designing course",
     "data analyst course",
-    "computer classes in Ludhiana",
+    "video editing course",
+    "English typing practice",
+    "Hindi typing practice",
+    "Punjabi typing practice",
+    "online typing tutor",
     "certificate verification",
     "student results",
   ],
   authors: [{ name: siteConfig.name }],
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
+  icons: {
+    icon: "/favicon.ico",
+  },
   robots: {
     index: true,
     follow: true,
@@ -53,8 +69,18 @@ export const metadata = {
     type: "website",
     locale: "en_IN",
     siteName: siteConfig.name,
-    title: `${siteConfig.name} | Computer Institute in Ludhiana`,
-    description: `${siteConfig.name} (TICE) is a computer institute in Ludhiana, Punjab, with ${siteConfig.experienceYears} years of institutional experience.`,
+    title: "TICE | Talent Institute of Computer & Education, Ludhiana",
+    description:
+      "Explore TICE, Talent Institute of Computer & Education in Ludhiana. Discover computer courses, web designing, Tally with GST, data analytics, video editing and typing practice.",
+    url: getMetadataBase().origin,
+    images: [
+      {
+        url: "/tice_logo.webp",
+        width: 1200,
+        height: 630,
+        alt: "Talent Institute of Computer & Education (TICE)",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",

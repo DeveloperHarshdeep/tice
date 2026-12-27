@@ -7,7 +7,11 @@ export default function robots() {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/api/"],
+        disallow: [
+          "/admin/",
+          "/api/",
+          "/typing-tutor/*/*",
+        ],
       },
     ],
     sitemap: `${base}/sitemap.xml`,

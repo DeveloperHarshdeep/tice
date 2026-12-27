@@ -1,4 +1,12 @@
 import { getAnmolTokenOutput } from "./typing/converters/anmol";
+import {
+  agraKeyMap,
+  agraNormalKeyMap,
+  agraShiftKeyMap,
+  getAgraMappedOutput,
+} from "./agra-layout";
+
+export { agraKeyMap, agraNormalKeyMap, agraShiftKeyMap, agraNormal, agraShift } from "./agra-layout";
 
 const key = (code, label, width) => ({ code, label, width });
 const shiftedDigitLabels = "!@#$%^&*()";
@@ -169,6 +177,70 @@ export const punjabiKeyboardRows = [
   ]),
 ];
 
+const agraSpecialKey = (code, label, width) => ({ code, label, width });
+const agraKey = (code, normal, shift, width) => ({
+  code,
+  normal,
+  shift,
+  width,
+});
+
+export const agraKeyboardRows = [
+  [
+    agraKey("Backquote", agraNormalKeyMap["`"], agraShiftKeyMap["~"]),
+    ...[..."1234567890"].map((digit, index) =>
+      agraKey(
+        `Digit${digit}`,
+        agraNormalKeyMap[digit],
+        agraShiftKeyMap["!@#$%^&*()".at(index)],
+      ),
+    ),
+    agraKey("Minus", agraNormalKeyMap["-"], agraShiftKeyMap._),
+    agraKey("Equal", agraNormalKeyMap["="], agraShiftKeyMap["+"]),
+    agraSpecialKey("Backspace", "Backspace", 2.2),
+  ],
+  [
+    agraSpecialKey("Tab", "Tab", 1.7),
+    ...[..."qwertyuiop"].map((letter) =>
+      agraKey(`Key${letter.toUpperCase()}`, agraNormalKeyMap[letter], agraShiftKeyMap[letter.toUpperCase()]),
+    ),
+    agraKey("BracketLeft", agraNormalKeyMap["["], agraShiftKeyMap["{" ]),
+    agraKey("BracketRight", agraNormalKeyMap["]"], agraShiftKeyMap["}"]),
+    agraKey("Backslash", agraNormalKeyMap["\\"], agraShiftKeyMap["|"], 1.5),
+  ],
+  [
+    agraSpecialKey("CapsLock", "Caps", 2),
+    ...[..."asdfghjkl"].map((letter) =>
+      agraKey(`Key${letter.toUpperCase()}`, agraNormalKeyMap[letter], agraShiftKeyMap[letter.toUpperCase()]),
+    ),
+    agraKey("Semicolon", agraNormalKeyMap[";"], agraShiftKeyMap[":"]),
+    agraKey("Quote", agraNormalKeyMap["'"], agraShiftKeyMap['"']),
+    agraSpecialKey("Enter", "Enter", 2.1),
+  ],
+  [
+    agraSpecialKey("ShiftLeft", "Shift", 2.8),
+    agraKey("KeyZ", agraNormalKeyMap.z, agraShiftKeyMap.Z),
+    agraKey("KeyX", agraNormalKeyMap.x, agraShiftKeyMap.X),
+    agraKey("KeyC", agraNormalKeyMap.c, agraShiftKeyMap.C),
+    agraKey("KeyV", agraNormalKeyMap.v, agraShiftKeyMap.V),
+    agraKey("KeyB", agraNormalKeyMap.b, agraShiftKeyMap.B),
+    agraKey("KeyN", agraNormalKeyMap.n, agraShiftKeyMap.N),
+    agraKey("KeyM", agraNormalKeyMap.m, agraShiftKeyMap.M),
+    agraKey("Comma", agraNormalKeyMap[","], agraShiftKeyMap["<"]),
+    agraKey("Period", agraNormalKeyMap["."], agraShiftKeyMap[">"]),
+    agraKey("Slash", agraNormalKeyMap["/"], agraShiftKeyMap["?"], 1.4),
+    agraSpecialKey("ShiftRight", "Shift", 2.8),
+  ],
+  [
+    agraSpecialKey("ControlLeft", "Ctrl", 1.5),
+    agraSpecialKey("MetaLeft", "Win", 1.4),
+    agraSpecialKey("AltLeft", "Alt", 1.4),
+    agraSpecialKey("Space", "Space", 6),
+    agraSpecialKey("AltRight", "Alt", 1.4),
+    agraSpecialKey("ControlRight", "Ctrl", 1.5),
+  ],
+];
+
 const anmolKey = (code, normalInput, shiftInput, width) => ({
   code,
   normal: getAnmolTokenOutput(normalInput),
@@ -254,6 +326,13 @@ export const keyboardLayouts = {
     hindiKeyboardRows,
     "https://raw.githubusercontent.com/mike-fabian/m17n-db/master/MIM/hi-inscript.mim",
   ),
+  "hindi-agra-layout": createKeyboardLayout(
+    "hindi-agra-layout",
+    "Agra Keyboard Layout",
+    "physical-key",
+    agraKeyboardRows,
+    "Supplied Agra keyboard chart; Unicode Devanagari implementation.",
+  ),
   "punjabi-raavi-inscript": createKeyboardLayout(
     "punjabi-raavi-inscript",
     "Punjabi Raavi InScript",
@@ -277,6 +356,38 @@ export function getExpectedCodes(character, typingSystem) {
 
   const keyboardLayout = typingSystem?.keyboardLayout;
   if (!keyboardLayout) return [];
+
+  if (keyboardLayout.id === "hindi-agra-layout") {
+    const agraCombinations = {
+      "का": ["KeyD", "KeyK"],
+      "के": ["KeyD", "KeyS"],
+      "कै": ["KeyD", "ShiftLeft", "KeyS"],
+      "को": ["KeyD", "KeyK", "KeyS"],
+      "कौ": ["KeyD", "KeyK", "ShiftLeft", "KeyS"],
+      "ो": ["KeyK", "KeyS"],
+      "ौ": ["KeyK", "ShiftLeft", "KeyS"],
+      "ओ": ["KeyV", "KeyK", "KeyS"],
+      "औ": ["KeyV", "KeyK", "ShiftLeft", "KeyS"],
+      "कि": ["KeyF", "KeyD"],
+      "की": ["KeyF", "KeyD", "KeyH"],
+      "े": ["KeyS"],
+      "ै": ["ShiftLeft", "KeyS"],
+      "ी": ["KeyH"],
+    };
+    if (agraCombinations[character]) return agraCombinations[character];
+    for (const row of keyboardLayout.rows) {
+      for (const keyInfo of row) {
+        for (const layer of ["normal", "shift"]) {
+          if (keyInfo[layer] === character) {
+            return layer === "shift"
+              ? ["ShiftLeft", keyInfo.code]
+              : [keyInfo.code];
+          }
+        }
+      }
+    }
+    return [];
+  }
 
   if (typingSystem.inputMode === "custom-conversion") {
     for (const row of keyboardLayout.rows) {
@@ -345,8 +456,11 @@ export function getMappedOutput(event, typingSystem) {
   if (event.code === "Space") return " ";
   if (event.code === "Enter") return "\n";
   if (event.code === "Backspace") return null;
+  if (keyboardLayout.id === "hindi-agra-layout") {
+    return getAgraMappedOutput(event);
+  }
 
-  const shift = event.shiftKey;
+  const shift = Boolean(event.shiftKey);
   const altGraph =
     event.getModifierState?.("AltGraph") || (event.altKey && event.ctrlKey);
   const keyInfo = keyboardLayout.mapping[event.code];

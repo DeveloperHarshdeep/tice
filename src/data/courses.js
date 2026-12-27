@@ -1,11 +1,11 @@
 /**
- * Centralized course catalog for Talent Institute & Computer Education.
+ * Centralized course catalog for Talent Institute of Computer & Education.
  * Preserves all existing course IDs, titles, and categories for seamless backward compatibility.
  */
 export const courses = [
   {
     id: "data-analyst",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Data-Analysis.webp",
     title: "Data Analyst Course",
     shortTitle: "Data Analyst",
@@ -15,7 +15,7 @@ export const courses = [
     fee: "₹35,000",
     category: "Data & Analytics",
     badge: "High Demand",
-    description: "At Talent Institute & Computer Education, students learn the essential skills required to extract, analyze, and visualize complex data. This comprehensive program walks you through the complete data lifecycle, providing you with practical expertise in top industry tools.",
+    description: "At Talent Institute of Computer & Education, students learn the essential skills required to extract, analyze, and visualize complex data. This comprehensive program walks you through the complete data lifecycle, providing you with practical expertise in top industry tools.",
     highlights: [
       "In-depth training on Advanced Excel and Power BI",
       "Hands-on SQL database management",
@@ -92,7 +92,7 @@ export const courses = [
   },
   {
     id: "web-designing",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/web-designing.webp",
     title: "Web Designing Course",
     shortTitle: "Web Design",
@@ -102,7 +102,7 @@ export const courses = [
     fee: "₹25,000",
     category: "Development",
     badge: "Top Rated",
-    description: "At Talent Institute & Computer Education, students learn how to craft beautiful, responsive, and user-friendly websites. This course covers everything from basic HTML to modern, mobile-first design principles, empowering you to build professional web interfaces from scratch.",
+    description: "At Talent Institute of Computer & Education, students learn how to craft beautiful, responsive, and user-friendly websites. This course covers everything from basic HTML to modern, mobile-first design principles, empowering you to build professional web interfaces from scratch.",
     highlights: [
       "Mastery of HTML5 and CSS3 styling",
       "Mobile-first and responsive design techniques",
@@ -179,7 +179,7 @@ export const courses = [
   },
   {
     id: "tally-prime-gst",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Tally.webp",
     title: "Tally Prime with GST",
     shortTitle: "Tally Prime",
@@ -189,7 +189,7 @@ export const courses = [
     fee: "₹10,000",
     category: "Accounting",
     badge: "Career Essential",
-    description: "At Talent Institute & Computer Education, students learn the computerized accounting skills highly sought after by modern businesses. This course provides comprehensive training on Tally Prime, covering everything from basic vouchers to complete GST compliance and financial reporting.",
+    description: "At Talent Institute of Computer & Education, students learn the computerized accounting skills highly sought after by modern businesses. This course provides comprehensive training on Tally Prime, covering everything from basic vouchers to complete GST compliance and financial reporting.",
     highlights: [
       "Complete company setup and ledger management",
       "Daily accounting and voucher entry",
@@ -257,7 +257,7 @@ export const courses = [
   },
   {
     id: "python-programming",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Python.webp",
     title: "Python Programming Course",
     shortTitle: "Python",
@@ -267,7 +267,7 @@ export const courses = [
     fee: "₹10,000",
     category: "Development",
     badge: "Trending",
-    description: "At Talent Institute & Computer Education, students learn one of the world's most versatile and popular programming languages. This course is designed to take you from coding basics to building fully functional applications using Python, laying a strong foundation for a software development career.",
+    description: "At Talent Institute of Computer & Education, students learn one of the world's most versatile and popular programming languages. This course is designed to take you from coding basics to building fully functional applications using Python, laying a strong foundation for a software development career.",
     highlights: [
       "Step-by-step introduction to programming logic",
       "Comprehensive coverage of Python syntax and structures",
@@ -335,7 +335,7 @@ export const courses = [
   },
   {
     id: "advanced-excel",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Advanced-Excel.webp",
     title: "Advanced Microsoft Excel",
     shortTitle: "Adv. Excel",
@@ -345,7 +345,7 @@ export const courses = [
     fee: "₹5,000",
     category: "Office Productivity",
     badge: "Must Have",
-    description: "At Talent Institute & Computer Education, students learn how to transform raw spreadsheet data into powerful business insights. This advanced course goes beyond the basics to cover complex formulas, data analysis tools, and interactive dashboards required in corporate environments.",
+    description: "At Talent Institute of Computer & Education, students learn how to transform raw spreadsheet data into powerful business insights. This advanced course goes beyond the basics to cover complex formulas, data analysis tools, and interactive dashboards required in corporate environments.",
     highlights: [
       "Mastery of complex logical and lookup functions",
       "In-depth XLOOKUP and VLOOKUP training",
@@ -413,7 +413,7 @@ export const courses = [
   },
   {
     id: "video-editing-filmora",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Video-editing.webp",
     title: "Video Editing with Filmora",
     shortTitle: "Filmora Editing",
@@ -423,7 +423,7 @@ export const courses = [
     fee: "₹25,000",
     category: "Video & Multimedia",
     badge: "Creative",
-    description: "At Talent Institute & Computer Education, students learn the art of visual storytelling through intuitive video editing. This course covers Wondershare Filmora, teaching you how to cut, edit, and enhance videos with professional transitions, effects, and audio balancing.",
+    description: "At Talent Institute of Computer & Education, students learn the art of visual storytelling through intuitive video editing. This course covers Wondershare Filmora, teaching you how to cut, edit, and enhance videos with professional transitions, effects, and audio balancing.",
     highlights: [
       "Complete walk-through of the Filmora interface",
       "Techniques for seamless cutting and trimming",
@@ -491,7 +491,7 @@ export const courses = [
   },
   {
     id: "coreldraw-design",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/corel.webp",
     title: "CorelDRAW Graphic Design",
     shortTitle: "CorelDRAW",
@@ -501,7 +501,7 @@ export const courses = [
     fee: "₹10,000",
     category: "Graphic Design",
     badge: "Industry Standard",
-    description: "At Talent Institute & Computer Education, students learn the principles of vector graphic design for the printing and advertising industry. This CorelDRAW course equips you with the skills to design precise logos, brochures, and promotional materials from scratch.",
+    description: "At Talent Institute of Computer & Education, students learn the principles of vector graphic design for the printing and advertising industry. This CorelDRAW course equips you with the skills to design precise logos, brochures, and promotional materials from scratch.",
     highlights: [
       "Comprehensive vector design fundamentals",
       "Mastery of shapes, curves, and node editing",
@@ -569,7 +569,7 @@ export const courses = [
   },
   {
     id: "adobe-photoshop",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Photoshop.webp",
     title: "Adobe Photoshop",
     shortTitle: "Photoshop",
@@ -579,7 +579,7 @@ export const courses = [
     fee: "₹5,000",
     category: "Graphic Design",
     badge: "Popular",
-    description: "At Talent Institute & Computer Education, students learn the world's leading image editing software. This course provides hands-on experience with Adobe Photoshop, teaching you how to manipulate photos, create stunning graphics, and produce engaging digital art.",
+    description: "At Talent Institute of Computer & Education, students learn the world's leading image editing software. This course provides hands-on experience with Adobe Photoshop, teaching you how to manipulate photos, create stunning graphics, and produce engaging digital art.",
     highlights: [
       "Thorough understanding of the Photoshop interface",
       "Expertise in layer management and blending",
@@ -647,7 +647,7 @@ export const courses = [
   },
   {
     id: "ai-tools-productivity",
-    institute: "Talent Institute & Computer Education",
+    institute: "Talent Institute of Computer & Education",
     thumbnail: "/course-images/Ai.webp",
     title: "AI Tools & Productivity Course",
     shortTitle: "AI Tools",
@@ -657,7 +657,7 @@ export const courses = [
     fee: "₹5,000",
     category: "AI & Digital Productivity",
     badge: "New",
-    description: "At Talent Institute & Computer Education, students learn to harness the power of modern Artificial Intelligence to supercharge their daily workflows. This forward-looking course teaches practical applications of generative AI across writing, data tasks, presentations, and creative processes.",
+    description: "At Talent Institute of Computer & Education, students learn to harness the power of modern Artificial Intelligence to supercharge their daily workflows. This forward-looking course teaches practical applications of generative AI across writing, data tasks, presentations, and creative processes.",
     highlights: [
       "Mastery of prompt engineering fundamentals",
       "Accelerated writing and research using AI",

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Clock3,
+  Home,
   Keyboard,
   Sparkles,
 } from "lucide-react";
@@ -77,6 +78,10 @@ export function TypingTutorDashboard({ language, chapters }) {
               <Clock3 className="h-3.5 w-3.5" aria-hidden />
               Custom practice duration
             </span>
+            <Button href="/" variant="secondary" size="sm" aria-label="Go to TICE website homepage">
+              <Home className="h-4 w-4" aria-hidden />
+              Home
+            </Button>
             <Button href="/typing-tutor" variant="secondary" size="sm">
               <ArrowLeft className="h-4 w-4" aria-hidden />
               Back to languages

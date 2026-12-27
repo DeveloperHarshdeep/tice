@@ -14,7 +14,7 @@ function escapeXml(value) {
 }
 
 /**
- * Generates an elegant, formal A4 PORTRAIT SVG Certificate for Talent Institute & Computer Education.
+ * Generates an elegant, formal A4 PORTRAIT SVG Certificate for Talent Institute of Computer & Education.
  * Orientation: Portrait (800px x 1132px, exact A4 aspect ratio 1:1.414).
  */
 export function generateCertificateSvg({

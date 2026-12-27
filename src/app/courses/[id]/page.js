@@ -146,6 +146,7 @@ export default async function CourseDetailPage({ params }) {
     url: `${base}/courses/${course.id}`,
     provider: {
       "@type": "EducationalOrganization",
+      "@id": `${base}/#organization`,
       name: siteConfig.name,
       url: base,
     },

@@ -1,9 +1,15 @@
 import { TypingLanguageSelection } from "@/components/typing/TypingLanguageSelection";
 
+import { getMetadataBase } from "@/lib/site-config";
+
 export const metadata = {
-  title: "Typing Tutor",
+  title: "English, Hindi & Punjabi Typing Classes",
   description:
-    "Practice touch typing with guided lessons, a live virtual keyboard, and instant accuracy feedback.",
+    "Practice English, Hindi and Punjabi typing with guided chapters, a virtual keyboard and instant accuracy feedback.",
+  alternates: {
+    canonical: `${getMetadataBase().origin}/typing-tutor`,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function TypingTutorPage() {

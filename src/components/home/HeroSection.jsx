@@ -123,7 +123,7 @@ function TypingHeading() {
 
       {/* Static heading */}
       <span className="block">
-        Build Your Future With
+        TICE Ludhiana: Build Your Future With
       </span>
 
       {/* Animated course name */}
@@ -148,8 +148,8 @@ function TypingHeading() {
 
       {/* Accessible and SEO-friendly course description */}
       <span className="sr-only">
-        Computer education in Ludhiana at Talent Institute
-        and Computer Education. Explore courses including{" "}
+        Talent Institute of Computer &amp; Education provides computer education
+        in Ludhiana. Explore courses including{" "}
         {typingCourses.join(", ")}.
       </span>
 

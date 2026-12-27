@@ -1,5 +1,5 @@
 /** Editable institute contact placeholders — replace with verified details. */
-const INSTITUTE_NAME = "Talent Institute & Computer Education";
+const INSTITUTE_NAME = "Talent Institute of Computer & Education";
 const INSTITUTE_ADDRESS =
   "Gurmail Park, St. 1, Tibba Road, Near Joga Industry / Satsang Ghar, Ramesh Nagar, Ludhiana, Punjab 141008";
 const INSTITUTE_MAP_QUERY = encodeURIComponent(
@@ -39,10 +39,14 @@ export const siteConfig = {
 };
 
 export function getMetadataBase() {
-  const url = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const url =
+    configuredUrl && /^https:\/\/ticefamily\.in\/?$/.test(configuredUrl)
+      ? configuredUrl
+      : "https://ticefamily.in";
   try {
     return new URL(url);
   } catch {
-    return new URL("http://localhost:3000");
+    return new URL("https://ticefamily.in");
   }
 }
