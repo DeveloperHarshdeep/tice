@@ -1,4 +1,4 @@
-import { ArrowRight, Keyboard, Sparkles } from "lucide-react";
+import { ArrowRight, Home, Keyboard, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { typingLanguages } from "@/data/typing-layouts";
@@ -22,13 +22,23 @@ export function TypingLanguageSelection() {
             Select a language to browse its lessons, typing systems, and keyboard layouts.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-sky-100 bg-white px-4 py-3 sm:self-center">
-          <Keyboard className="h-5 w-5 text-sky-600" aria-hidden />
-          <div>
-            <p className="text-lg font-bold leading-none text-slate-900">3</p>
-            <p className="mt-1 text-[10px] font-semibold text-slate-500">
-              languages
-            </p>
+        <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+          <Link
+            href="/"
+            aria-label="Go to TICE website homepage"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs font-semibold text-sky-700 shadow-xs transition-colors hover:border-sky-300 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+          >
+            <Home className="h-4 w-4" aria-hidden />
+            <span>Home</span>
+          </Link>
+          <div className="flex items-center gap-2 rounded-xl border border-sky-100 bg-white px-4 py-3">
+            <Keyboard className="h-5 w-5 text-sky-600" aria-hidden />
+            <div>
+              <p className="text-lg font-bold leading-none text-slate-900">3</p>
+              <p className="mt-1 text-[10px] font-semibold text-slate-500">
+                languages
+              </p>
+            </div>
           </div>
         </div>
       </section>

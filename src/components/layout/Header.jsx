@@ -76,7 +76,7 @@ export function Header() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75"></span>
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-sky"></span>
               </span>
-              <span className="font-semibold text-slate-900">TICE</span> · Talent Institute & Computer Education · Admissions Open
+              <span className="font-semibold text-slate-900">TICE</span> · Talent Institute of Computer & Education · Admissions Open
             </span>
           </div>
           <div className="flex items-center gap-4 text-xs font-medium">
@@ -134,7 +134,7 @@ export function Header() {
               </span>
             </div>
             <span className="text-[11px] font-medium tracking-wide text-slate-500 hidden sm:inline">
-              Talent Institute & Computer Education
+              Talent Institute of Computer & Education
             </span> */}
           </div>
         </Link>

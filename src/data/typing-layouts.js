@@ -29,6 +29,24 @@ export const typingSystems = {
     normalization: "NFC",
     status: "ready",
   },
+  "hindi-agra-layout": {
+    id: "hindi-agra-layout",
+    language: "hindi",
+    label: "Hindi · Agra Keyboard Layout",
+    font: {
+      id: "devanagari-unicode",
+      name: "Devanagari Unicode (Agra fallback)",
+      family: "Mangal, Nirmala UI, sans-serif",
+    },
+    keyboardLayoutId: "hindi-agra-layout",
+    keyboardLayout: keyboardLayouts["hindi-agra-layout"],
+    paragraphs: null,
+    inputMode: "agra-unicode",
+    outputEncoding: "unicode",
+    paragraphSource: "chapter",
+    normalization: "NFC",
+    status: "ready",
+  },
   "hindi-nirmala-inscript": {
     id: "hindi-nirmala-inscript",
     language: "hindi",
@@ -144,7 +162,7 @@ export function validateTypingSystem(typingSystemId, chapter) {
   if (!system.font?.family) errors.push("A font is not configured.");
   if (
     system.status === "ready" &&
-    !["unicode", "legacy", "custom-conversion"].includes(system.inputMode)
+    !["unicode", "legacy", "custom-conversion", "agra-unicode"].includes(system.inputMode)
   ) {
     errors.push("A verified input mode is not configured.");
   }
@@ -175,13 +193,16 @@ export function validateTypingSystem(typingSystemId, chapter) {
     }
     if (
       keyboardLayout.keyInputMode === "physical-key" &&
-      keys.some(
-        (keyInfo) =>
-          !keyInfo.label &&
-          !keyInfo.normal &&
-          !keyInfo.shift &&
-          !keyInfo.altGr &&
-          !keyInfo.shiftAltGr,
+      keys.some((keyInfo) =>
+        keyboardLayout.id === "hindi-agra-layout"
+          ? !keyInfo.label &&
+            !Object.hasOwn(keyInfo, "normal") &&
+            !Object.hasOwn(keyInfo, "shift")
+          : !keyInfo.label &&
+            !keyInfo.normal &&
+            !keyInfo.shift &&
+            !keyInfo.altGr &&
+            !keyInfo.shiftAltGr,
       )
     ) {
       errors.push("The keyboard layout contains an unmapped key.");
@@ -239,7 +260,7 @@ export function validateTypingSystem(typingSystemId, chapter) {
         `An AnmolLipi input character has no key mapping: ${JSON.stringify(unmappedInput)}.`,
       );
     }
-  } else {
+  } else if (system.inputMode !== "agra-unicode") {
     const unmappedCharacter = paragraphs
       .flatMap((paragraph) =>
         Array.from(getParagraphText(paragraph, system.inputMode) || ""),

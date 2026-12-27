@@ -46,7 +46,7 @@ export default async function AdminLoginPage() {
             <div>
               <span className="text-xl font-black tracking-tight">TICE</span>
               <span className="block text-xs font-medium text-slate-300">
-                Talent Institute & Computer Education
+                Talent Institute of Computer & Education
               </span>
             </div>
           </Link>

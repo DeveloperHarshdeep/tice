@@ -1,5 +1,5 @@
 /**
- * Image assets for Talent Institute & Computer Education (TICE).
+ * Image assets for Talent Institute of Computer & Education (TICE).
  * Where available, the project uses actual institute photography from /public/images.
  */
 
@@ -107,25 +107,25 @@ export const siteImages = {
   about: {
     banner: {
       url: "/images/institute.webp",
-      alt: "Exterior view of Talent Institute & Computer Education in Ludhiana",
+      alt: "Exterior view of Talent Institute of Computer & Education in Ludhiana",
       width: 1600,
       height: 900,
     },
     mission: {
       url: "/images/institute.webp",
-      alt: "Exterior view of Talent Institute & Computer Education in Ludhiana",
+      alt: "Exterior view of Talent Institute of Computer & Education in Ludhiana",
       width: 1200,
       height: 800,
     },
     lab: {
       url: "/images/institute-inner.webp",
-      alt: "Interior classroom and computer learning environment at Talent Institute & Computer Education",
+      alt: "Interior classroom and computer learning environment at Talent Institute of Computer & Education",
       width: 1200,
       height: 800,
     },
     faculty1: {
       url: "/images/teacher.png",
-      alt: "Mr. Sandeep Kumar, computer education teacher and instructor at Talent Institute & Computer Education",
+      alt: "Mr. Sandeep Kumar, computer education teacher and instructor at Talent Institute of Computer & Education",
       width: 600,
       height: 600,
     },

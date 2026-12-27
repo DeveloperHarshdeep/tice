@@ -27,8 +27,8 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Computer Institute in Ludhiana | TICE",
-  description: `${siteConfig.name} (TICE) offers computer courses in Ludhiana with ${siteConfig.experienceYears} years' experience. Explore courses and contact the institute.`,
+  title: "Best Computer Institute in Ludhiana | TICE",
+  description: `Talent Institute of Computer & Education (TICE) offers computer courses, training and typing classes in Ludhiana, Punjab.`,
   alternates: {
     canonical: `${getMetadataBase().origin}`,
   },
@@ -45,24 +45,74 @@ export const metadata = {
 export default function HomePage() {
   const base = getMetadataBase().origin;
 
+  const organizationId = `${base}/#organization`;
   const organizationSchema = {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    name: siteConfig.name,
-    alternateName: "TICE",
-    url: base,
-    description: `${siteConfig.name} provides computer education in Ludhiana and has ${siteConfig.experienceYears} years of institutional experience.`,
-    telephone: siteConfig.contact.phone,
-    email: siteConfig.contact.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: siteConfig.contact.address,
-      addressCountry: "IN",
-    },
-    hasCredential: {
-      "@type": "EducationalOccupationalCredential",
-      name: "Institute Certificate with Online Verification",
-    },
+    "@graph": [
+      {
+        "@type": ["EducationalOrganization", "LocalBusiness"],
+        "@id": organizationId,
+        name: siteConfig.name,
+        alternateName: "TICE",
+        url: base,
+        description: `${siteConfig.name} provides computer education and training in Ludhiana, Punjab.`,
+        telephone: `+${siteConfig.contact.phone}`,
+        email: siteConfig.contact.email,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Gurmail Park, St. 1, Tibba Road, Near Joga Industry / Satsang Ghar, Ramesh Nagar",
+          addressLocality: "Ludhiana",
+          addressRegion: "Punjab",
+          postalCode: "141008",
+          addressCountry: "IN",
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "07:00",
+            closes: "11:00",
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "15:00",
+            closes: "21:00",
+          },
+        ],
+        areaServed: {
+          "@type": "City",
+          name: "Ludhiana",
+        },
+        hasMap: siteConfig.location.googleMapsDirectionsUrl,
+        hasCredential: {
+          "@type": "EducationalOccupationalCredential",
+          name: "Institute Certificate with Online Verification",
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${base}/#website`,
+        url: base,
+        name: siteConfig.name,
+        publisher: { "@id": organizationId },
+        inLanguage: "en-IN",
+      },
+    ],
   };
 
   return (

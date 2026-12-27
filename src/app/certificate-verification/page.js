@@ -27,7 +27,7 @@ export default function CertificateVerificationPage() {
     <PublicShell>
       <PageHeader
         title="Online Certificate Verification"
-        subtitle="Verify the validity, completion record, and authenticity of computer course certificates issued by Talent Institute & Computer Education."
+        subtitle="Verify the validity, completion record, and authenticity of computer course certificates issued by Talent Institute of Computer & Education."
         badgeText="Official Verification Portal"
         badgeTone="sky"
         breadcrumbs={[{ label: "Verify Certificate" }]}

@@ -35,7 +35,7 @@ function TiceLogo({ size = "md" }) {
     >
       <Image
         src="/tice_logo.webp"
-        alt="Talent Institute & Computer Education logo"
+        alt="Talent Institute of Computer & Education logo"
         fill
         sizes={size === "lg" ? "(max-width: 640px) 48px, 56px" : "36px"}
         className="block h-full w-full object-contain"

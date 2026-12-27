@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import {
   ArrowLeft,
   Check,
   Clock3,
+  Home,
   Keyboard,
   RotateCcw,
   ShieldCheck,
@@ -31,6 +33,14 @@ import {
 } from "@/data/typing-layouts";
 import { getExpectedCodes, getMappedOutput } from "@/data/keyboard-layouts";
 import { convertAnmolInput } from "@/data/typing/converters/anmol";
+import {
+  applyAgraUnicodeState,
+  applyAgraUnicodeAtSelection,
+  backspaceAgraState,
+  createAgraState,
+  deleteAgraUnicodeAtSelection,
+  agraPostBaseMatras,
+} from "@/lib/agra-converter";
 
 const TYPING_SYSTEM_STORAGE_KEY = "tice-typing-system-id";
 const typingSystemListeners = new Set();
@@ -112,6 +122,45 @@ function getCompletedGraphemes(units, codePointCount) {
   return completed;
 }
 
+function getAgraExpectedCodes(target, cursorIndex, typedText, agraState, system) {
+  if (agraState.pendingMatra) {
+    return getExpectedCodes(target[cursorIndex], system);
+  }
+
+  const priorTarget = target[cursorIndex - 1];
+  if (
+    typedText.endsWith("अ") &&
+    (priorTarget === "ओ" || priorTarget === "औ")
+  ) {
+    return ["KeyK"];
+  }
+
+  if (agraState.pendingComposition) {
+    return priorTarget === "ौ" || priorTarget === "औ"
+      ? ["ShiftLeft", "KeyS"]
+      : ["KeyS"];
+  }
+
+  if (target[cursorIndex + 1] === "ि" || target[cursorIndex + 1] === "ी") {
+    return getExpectedCodes("ि", system);
+  }
+
+  if (cursorIndex >= target.length && typedText !== target.join("")) {
+    const typedCodePoints = Array.from(typedText);
+    let commonPrefix = 0;
+    while (
+      commonPrefix < typedCodePoints.length &&
+      commonPrefix < target.length &&
+      typedCodePoints[commonPrefix] === target[commonPrefix]
+    ) {
+      commonPrefix += 1;
+    }
+    return getExpectedCodes(target[commonPrefix], system);
+  }
+
+  return getExpectedCodes(target[cursorIndex], system);
+}
+
 const punctuationKeyLabels = {
   Backquote: "`",
   Minus: "-",
@@ -126,10 +175,35 @@ const punctuationKeyLabels = {
   Slash: "/",
 };
 
+function getAgraActivity(value, expectedUnits, cursor) {
+  const typedUnits = segmentText(value.normalize("NFC"));
+  const correct = typedUnits.reduce(
+    (count, unit, index) => count + Number(unit === expectedUnits[index]),
+    0,
+  );
+  return {
+    correct,
+    incorrect: typedUnits.length - correct,
+    total: typedUnits.length,
+    completedCharacters: getCompletedGraphemes(expectedUnits, cursor),
+  };
+}
+
 function getPhysicalKeyLabel(code) {
   if (code.startsWith("Key")) return code.slice(3);
   if (code.startsWith("Digit")) return code.slice(5);
   return punctuationKeyLabels[code] || "";
+}
+
+const agraDisplayMatras = new Set([
+  "ा", "ि", "ी", "ु", "ू", "ृ", "ॄ", "ॅ", "े", "ै", "ॉ", "ो", "ौ",
+]);
+
+function getAgraDisplayGlyph(glyph) {
+  if (!glyph) return "";
+  return agraDisplayMatras.has(glyph)
+    ? `◌${glyph}`
+    : glyph;
 }
 
 function KeyboardKey({
@@ -139,6 +213,9 @@ function KeyboardKey({
   feedback,
   branded,
   regionalKeyboard,
+  agraLayout,
+  shiftActive,
+  onVirtualKey,
 }) {
   const brandLabels = {
     KeyH: "HD",
@@ -160,13 +237,41 @@ function KeyboardKey({
   const physicalKeyLabel = regionalKeyboard
     ? getPhysicalKeyLabel(keyInfo.code)
     : "";
-  const label =
-    hasOutputLayers
+  const label = agraLayout && hasOutputLayers
+    ? (
+        <span className="flex h-full w-full flex-col items-center justify-center leading-none">
+          {physicalKeyLabel && (
+            <span className="shrink-0 pb-0.5 text-[7px] font-bold text-slate-500 sm:text-[8px]">
+              {physicalKeyLabel.toLowerCase()}
+            </span>
+          )}
+          <span className={`text-[11px] font-bold sm:text-[12px] ${pressed ? "text-white" : "text-slate-900"}`}>
+            {shiftActive
+              ? getAgraDisplayGlyph(keyInfo.shift)
+              : getAgraDisplayGlyph(keyInfo.normal)}
+          </span>
+          {(shiftActive ? keyInfo.normal : keyInfo.shift) && (
+            <span className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">
+              {shiftActive
+                ? getAgraDisplayGlyph(keyInfo.normal)
+                : getAgraDisplayGlyph(keyInfo.shift)}
+            </span>
+          )}
+        </span>
+      )
+    : hasOutputLayers
       ? (
           <span className="flex h-full w-full flex-col items-center justify-center leading-none">
+            {physicalKeyLabel && (
+              <span className="shrink-0 pb-0.5 text-[7px] font-medium text-slate-500 sm:text-[8px]">
+                {physicalKeyLabel}
+              </span>
+            )}
             <span className="grid min-h-0 w-full flex-1 grid-cols-2 grid-rows-2 items-center justify-items-center">
               <span className={`text-[8px] text-slate-500 sm:text-[9px] ${hasAltGrLayer ? "" : "col-span-2"}`}>
-                {keyInfo.shift || keyInfo.shifted || ""}
+                {shiftActive
+                  ? (keyInfo.normal || keyInfo.unshifted || "")
+                  : (keyInfo.shift || keyInfo.shifted || "")}
               </span>
               {hasAltGrLayer && (
                 <span className="text-[7px] text-slate-400 sm:text-[8px]">
@@ -174,7 +279,9 @@ function KeyboardKey({
                 </span>
               )}
               <span className={`text-[10px] sm:text-[11px] ${hasAltGrLayer ? "" : "col-span-2"}`}>
-                {keyInfo.normal || keyInfo.unshifted || ""}
+                {shiftActive
+                  ? (keyInfo.shift || "")
+                  : (keyInfo.normal || keyInfo.unshifted || "")}
               </span>
               {hasAltGrLayer && (
                 <span className="text-[7px] text-slate-400 sm:text-[8px]">
@@ -182,11 +289,6 @@ function KeyboardKey({
                 </span>
               )}
             </span>
-            {physicalKeyLabel && (
-              <span className="shrink-0 pt-0.5 text-[7px] font-medium text-slate-500 sm:text-[8px]">
-                {physicalKeyLabel}
-              </span>
-            )}
           </span>
         )
       : baseLabel;
@@ -207,8 +309,21 @@ function KeyboardKey({
         isBrandKey
           ? "h-9 text-[9px] font-bold leading-tight sm:h-9 sm:text-[10px]"
           : "h-9 text-[9px] font-semibold sm:h-9 sm:text-[10px]"
-      }`}
+      } ${onVirtualKey ? "cursor-pointer select-none" : ""}`}
       style={{ flexGrow: keyInfo.width || 1 }}
+      data-key-code={keyInfo.code}
+      onPointerDown={(event) => {
+        event.preventDefault();
+        onVirtualKey?.(keyInfo.code, true);
+      }}
+      onPointerUp={(event) => {
+        event.preventDefault();
+        onVirtualKey?.(keyInfo.code, false);
+      }}
+      onPointerCancel={(event) => {
+        event.preventDefault();
+        onVirtualKey?.(keyInfo.code, false);
+      }}
       aria-hidden="true"
     >
       {label}
@@ -222,11 +337,109 @@ function VirtualKeyboard({
   feedback,
   branded,
   regionalKeyboard,
+  agraLayout,
   rows,
 }) {
   const expectedSet = useMemo(() => new Set(expected), [expected]);
+  const [virtualShiftActive, setVirtualShiftActive] = useState(false);
+  const [virtualAltGrActive, setVirtualAltGrActive] = useState(false);
+  const shiftActive =
+    pressedCodes.has("ShiftLeft") ||
+    pressedCodes.has("ShiftRight") ||
+    pressedCodes.has("CapsLock") ||
+    virtualShiftActive;
+  const dispatchVirtualKey = (code, isDown) => {
+    if (typeof window === "undefined") return;
+    const shiftCode = code === "ShiftLeft" || code === "ShiftRight";
+    if (code === "AltRight") {
+      if (isDown) {
+        setVirtualAltGrActive((active) => !active);
+        window.dispatchEvent(
+          new KeyboardEvent(virtualAltGrActive ? "keyup" : "keydown", {
+            code: "AltRight",
+            key: "Alt",
+            altKey: !virtualAltGrActive,
+            ctrlKey: !virtualAltGrActive,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }
+      return;
+    }
+    if (shiftCode && !isDown && virtualShiftActive) return;
+    if (shiftCode && isDown && virtualShiftActive) {
+      setVirtualShiftActive(false);
+      window.dispatchEvent(
+        new KeyboardEvent("keyup", {
+          code,
+          key: "Shift",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      return;
+    }
+    const key =
+      code === "Space"
+        ? " "
+        : code === "Enter"
+          ? "\n"
+          : code === "Backspace"
+            ? "Backspace"
+            : code.startsWith("Key")
+              ? code.slice(3).toLowerCase()
+              : code.startsWith("Digit")
+                ? code.slice(5)
+                : punctuationKeyLabels[code] || code;
+    window.dispatchEvent(
+      new KeyboardEvent(isDown ? "keydown" : "keyup", {
+        code,
+        key,
+        shiftKey: shiftActive || virtualShiftActive,
+        altKey: virtualAltGrActive,
+        ctrlKey: virtualAltGrActive,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    if (shiftCode && isDown) {
+      setVirtualShiftActive(true);
+    } else if (isDown && virtualShiftActive) {
+      setVirtualShiftActive(false);
+      window.dispatchEvent(
+        new KeyboardEvent("keyup", {
+          code: "ShiftLeft",
+          key: "Shift",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+    if (isDown && virtualAltGrActive) {
+      setVirtualAltGrActive(false);
+      window.dispatchEvent(
+        new KeyboardEvent("keyup", {
+          code: "AltRight",
+          key: "Alt",
+          altKey: false,
+          ctrlKey: false,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+  };
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-100/70 p-1.5 sm:p-2">
+      {agraLayout && (
+        <div className="mb-1 flex flex-wrap justify-end gap-2 px-1 text-[8px] text-slate-500">
+          <span>ो: <b>k + s</b></span>
+          <span>ौ: <b>k + Shift+S</b></span>
+          <span>Custom: <b>AltGr+N</b> → ँ</span>
+          <span><b>AltGr+Shift+N</b> → ़</span>
+        </div>
+      )}
       <div
         className="min-w-[760px] w-full space-y-1"
         aria-label="Virtual keyboard"
@@ -245,6 +458,9 @@ function VirtualKeyboard({
                 }
                 branded={branded}
                 regionalKeyboard={regionalKeyboard}
+                agraLayout={agraLayout}
+                shiftActive={shiftActive}
+                onVirtualKey={dispatchVirtualKey}
               />
             ))}
           </div>
@@ -309,10 +525,12 @@ export function TypingPractice({ language, chapter }) {
   const [cursorIndex, setCursorIndex] = useState(0);
   const [storageWriteFailed, setStorageWriteFailed] = useState(false);
   const [selectionError, setSelectionError] = useState("");
+  const [agraInputState, setAgraInputState] = useState(() => createAgraState());
 
   const inputRef = useRef(null);
   const typedRef = useRef("");
   const inputSequenceRef = useRef("");
+  const agraStateRef = useRef(createAgraState());
   const activityRef = useRef({
     correct: 0,
     incorrect: 0,
@@ -430,6 +648,20 @@ export function TypingPractice({ language, chapter }) {
     if (testStarted && !finished) inputRef.current?.focus();
   }, [finished, testStarted]);
 
+  useLayoutEffect(() => {
+    if (
+      activeTypingSystem?.inputMode !== "agra-unicode" ||
+      !inputRef.current
+    ) {
+      return;
+    }
+    const position = Math.min(
+      agraInputState.cursor,
+      inputRef.current.value.length,
+    );
+    inputRef.current.setSelectionRange(position, position);
+  }, [activeTypingSystem, agraInputState, typed]);
+
   useEffect(() => {
     if (!startedAt || finished) return undefined;
     function updateTimer() {
@@ -510,7 +742,11 @@ export function TypingPractice({ language, chapter }) {
     }
 
     function handlePracticeKeyDown(event) {
-      if (event.isComposing || event.metaKey || event.ctrlKey && !event.altKey) {
+      if (
+        event.isComposing ||
+        event.metaKey ||
+        (event.ctrlKey && !event.altKey)
+      ) {
         return;
       }
 
@@ -531,6 +767,43 @@ export function TypingPractice({ language, chapter }) {
 
       if (event.key === "Backspace") {
         event.preventDefault();
+        if (activeTypingSystem.inputMode === "agra-unicode") {
+          const currentState = agraStateRef.current;
+          const input = inputRef.current;
+          const selectionStart = input?.selectionStart ?? currentState.cursor;
+          const selectionEnd = input?.selectionEnd ?? selectionStart;
+          const nextState =
+            selectionStart !== selectionEnd ||
+            selectionStart !== currentState.text.length
+              ? deleteAgraUnicodeAtSelection(
+                  currentState,
+                  selectionStart,
+                  selectionEnd,
+                )
+              : backspaceAgraState(currentState);
+          const current = currentState.text;
+          const nextValue = nextState.text;
+          agraStateRef.current = nextState;
+          setAgraInputState(nextState);
+          if (nextValue === current) return;
+          const nextCursor = Array.from(
+            normalizeTypedText(
+              nextValue.slice(0, nextState.cursor),
+              activeTypingSystem,
+            ),
+          ).length;
+          typedRef.current = nextValue;
+          setTyped(nextValue);
+          setCursorIndex(nextCursor);
+          const nextActivity = getAgraActivity(
+            nextValue,
+            activeParagraphUnits,
+            nextCursor,
+          );
+          activityRef.current = nextActivity;
+          setActivity(nextActivity);
+          return;
+        }
         if (activeTypingSystem.inputMode === "custom-conversion") {
           const currentInput = inputSequenceRef.current;
           if (!currentInput.length) return;
@@ -597,6 +870,8 @@ export function TypingPractice({ language, chapter }) {
         return;
       }
 
+      if (event.key === "Tab") return;
+
       if (
         activeTypingSystem.keyboardLayout.keyInputMode === "browser-key" &&
         event.key.length !== 1
@@ -604,8 +879,114 @@ export function TypingPractice({ language, chapter }) {
         return;
       }
       const mappedCharacter = getMappedOutput(event, activeTypingSystem);
-      if (!mappedCharacter || mappedCharacter.length === 0) return;
+      if (!mappedCharacter || mappedCharacter.length === 0) {
+        const agraKeyInfo =
+          activeTypingSystem.inputMode === "agra-unicode"
+            ? activeTypingSystem.keyboardLayout.mapping[event.code]
+            : null;
+        if (
+          agraKeyInfo &&
+          (Object.hasOwn(agraKeyInfo, "normal") ||
+            Object.hasOwn(agraKeyInfo, "shift"))
+        ) {
+          event.preventDefault();
+        }
+        return;
+      }
       event.preventDefault();
+
+      if (activeTypingSystem.inputMode === "agra-unicode") {
+        const currentState = agraStateRef.current;
+        const input = inputRef.current;
+        const selectionStart = input?.selectionStart ?? currentState.cursor;
+        const selectionEnd = input?.selectionEnd ?? selectionStart;
+        const nextState = applyAgraUnicodeAtSelection(
+          currentState,
+          mappedCharacter,
+          selectionStart,
+          selectionEnd,
+        );
+        agraStateRef.current = nextState;
+        setAgraInputState(nextState);
+        if (nextState.text === typedRef.current && !nextState.pendingMatra) {
+          return;
+        }
+
+        const nextValue = nextState.text;
+        const nextCursor = Array.from(
+          normalizeTypedText(
+            nextValue.slice(0, nextState.cursor),
+            activeTypingSystem,
+          ),
+        ).length;
+
+        if (mappedCharacter === "ि" && nextState.pendingMatra === "ि") {
+          setFeedback({ code: event.code, type: "correct" });
+          return;
+        }
+
+        const previousOutput = Array.from(
+          normalizeTypedText(typedRef.current, activeTypingSystem),
+        );
+        const nextOutput = Array.from(
+          normalizeTypedText(nextValue, activeTypingSystem),
+        );
+        let changedStart = 0;
+        while (
+          changedStart < previousOutput.length &&
+          changedStart < nextOutput.length &&
+          previousOutput[changedStart] === nextOutput[changedStart]
+        ) {
+          changedStart += 1;
+        }
+        let previousChangedEnd = previousOutput.length;
+        let changedEnd = nextOutput.length;
+        while (
+          previousChangedEnd > changedStart &&
+          changedEnd > changedStart &&
+          previousOutput[previousChangedEnd - 1] === nextOutput[changedEnd - 1]
+        ) {
+          previousChangedEnd -= 1;
+          changedEnd -= 1;
+        }
+        const changedOutput = nextOutput
+          .slice(changedStart, changedEnd)
+          .join("");
+        const expectedOutput = activeParagraphCodePoints
+          .slice(changedStart, changedStart + Array.from(changedOutput).length)
+          .join("");
+        const isAgraCorrect = changedOutput === expectedOutput;
+        const nextActivity = getAgraActivity(
+          nextValue,
+          activeParagraphUnits,
+          nextCursor,
+        );
+        activityRef.current = nextActivity;
+        setActivity(nextActivity);
+        setFeedback({ code: event.code, type: isAgraCorrect ? "correct" : "incorrect" });
+        typedRef.current = nextValue;
+        setTyped(nextValue);
+        setCursorIndex(nextCursor);
+
+        if (
+          nextState.cursor === nextValue.length &&
+          nextCursor === activeParagraphCodePoints.length &&
+          nextValue === normalizeTypedText(activeParagraph, activeTypingSystem)
+        ) {
+          const nextIndex = paragraphIndex + 1;
+          if (nextIndex < practiceParagraphs.length) {
+            typedRef.current = "";
+            agraStateRef.current = createAgraState();
+            setAgraInputState(agraStateRef.current);
+            setTyped("");
+            setCursorIndex(0);
+            setParagraphIndex(nextIndex);
+          } else {
+            finishTest("chapter");
+          }
+        }
+        return;
+      }
 
       if (activeTypingSystem.inputMode === "custom-conversion") {
         const inputCursor = inputSequenceRef.current.length;
@@ -746,6 +1127,8 @@ export function TypingPractice({ language, chapter }) {
     startedAtRef.current = 0;
     typedRef.current = "";
     inputSequenceRef.current = "";
+    agraStateRef.current = createAgraState();
+    setAgraInputState(agraStateRef.current);
     activityRef.current = {
       correct: 0,
       incorrect: 0,
@@ -882,6 +1265,10 @@ export function TypingPractice({ language, chapter }) {
         </div>
 
         <div className="flex shrink-0 flex-wrap justify-center gap-2">
+          <Button href="/" variant="secondary" aria-label="Go to TICE website homepage">
+            <Home className="h-4 w-4" aria-hidden />
+            Home
+          </Button>
           <Button href={`/typing-tutor/${language}`} variant="secondary">
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back to chapters
@@ -908,12 +1295,20 @@ export function TypingPractice({ language, chapter }) {
           activeInputText[inputSequence.length],
           activeTypingSystem,
         )
-      : getExpectedCodes(
-          activeTypingSystem.keyboardLayout?.keyInputMode === "browser-key"
-            ? activeParagraphCodePoints[cursorIndex]
-            : expectedText,
-          activeTypingSystem,
-        )
+      : activeTypingSystem.inputMode === "agra-unicode"
+        ? getAgraExpectedCodes(
+            activeParagraphCodePoints,
+            cursorIndex,
+            typed,
+            agraInputState,
+            activeTypingSystem,
+          )
+        : getExpectedCodes(
+            activeTypingSystem.keyboardLayout?.keyInputMode === "browser-key"
+              ? activeParagraphCodePoints[cursorIndex]
+              : expectedText,
+            activeTypingSystem,
+          )
     : [];
   const activeValidation = activeTypingSystem
     ? validateTypingSystem(activeTypingSystem.id, chapter)
@@ -1025,6 +1420,10 @@ export function TypingPractice({ language, chapter }) {
           )}
 
           <div className="mt-5 flex justify-end gap-2">
+            <Button href="/" variant="secondary" aria-label="Go to TICE website homepage">
+              <Home className="h-4 w-4" aria-hidden />
+              Home
+            </Button>
             <Button href={`/typing-tutor/${language}`} variant="secondary">
               <ArrowLeft className="h-4 w-4" aria-hidden />
               Back
@@ -1063,6 +1462,14 @@ export function TypingPractice({ language, chapter }) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Link
+            href="/"
+            aria-label="Go to TICE website homepage"
+            className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:gap-2"
+          >
+            <Home className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
           <button
             type="button"
             onClick={resetPractice}
@@ -1166,6 +1573,26 @@ export function TypingPractice({ language, chapter }) {
               name="typing-practice"
               value={typed}
               readOnly
+              onClick={(event) => {
+                setCursorIndex(
+                  Array.from(
+                    typed.slice(0, event.currentTarget.selectionStart),
+                  ).length,
+                );
+              }}
+              onKeyUp={(event) => {
+                if (
+                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                    event.key,
+                  )
+                ) {
+                  setCursorIndex(
+                    Array.from(
+                      typed.slice(0, event.currentTarget.selectionStart),
+                    ).length,
+                  );
+                }
+              }}
               placeholder="Begin typing the highlighted paragraph..."
               aria-describedby="typing-input-help"
               className="h-24 w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-base leading-7 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100 sm:h-28"
@@ -1261,6 +1688,7 @@ export function TypingPractice({ language, chapter }) {
             activeTypingSystem.language === "hindi" ||
             activeTypingSystem.language === "punjabi"
           }
+          agraLayout={activeTypingSystem.inputMode === "agra-unicode"}
           rows={activeTypingSystem.keyboardLayout.rows}
         />
       </section>
